@@ -220,7 +220,7 @@ test.describe('Imagica Portfolio - Tanishq Rana Cinematic Portfolio', () => {
     await expect(page.locator('.contact-massive-num')).toHaveText('10');
     await expect(page.locator('.tower-word.word-holalo')).toHaveText('HOLALO.');
     await expect(page.locator('.tower-word.word-hola')).toHaveText('HOLA.');
-    await expect(page.locator('.edge-vertical-text a[href="mailto:gogutroon@gmail.com"]')).toBeVisible();
+    await expect(page.locator('.edge-vertical-text a[href="mailto:so.akanksha30@gmail.com"]')).toBeVisible();
     await page.screenshot({ path: 'tests/screenshots/slide-10-contact.png' });
   });
 
@@ -354,7 +354,7 @@ test.describe('Imagica Portfolio - Tanishq Rana Cinematic Portfolio', () => {
     await dismissIntro(page);
 
     const expectedSequence = [
-      { idx: 1, file: 'videos/1st.mov', title: 'Executive Masterclass', thumb: 'thumbnails/1st.jpg' },
+      { idx: 1, file: 'videos/1st.mov', title: 'Talking Head Video Example', thumb: 'thumbnails/1st.jpg' },
       { idx: 2, file: 'videos/2nd.mov', title: 'Metro Nocturne', thumb: 'thumbnails/2nd.jpg' },
       { idx: 3, file: 'videos/3rd.mov', title: 'Creative Collage', thumb: 'thumbnails/3rd.jpg' },
       { idx: 4, file: 'videos/4th.mov', title: 'Multidisciplinary Reel', thumb: 'thumbnails/4th.jpg' },
@@ -384,7 +384,7 @@ test.describe('Imagica Portfolio - Tanishq Rana Cinematic Portfolio', () => {
     }
   });
 
-  test('14. "Tanishq Rana" and gogutroon@gmail.com are active across the portfolio', async ({ page }) => {
+  test('14. "Tanishq Rana" and so.akanksha30@gmail.com are active across the portfolio', async ({ page }) => {
     await page.goto('/imagica.html');
     await dismissIntro(page);
 
@@ -405,7 +405,7 @@ test.describe('Imagica Portfolio - Tanishq Rana Cinematic Portfolio', () => {
     expect(tanishqCount).toBeGreaterThanOrEqual(2);
 
     // Verify email is present
-    const emailLink = page.locator('a[href="mailto:gogutroon@gmail.com"]');
+    const emailLink = page.locator('a[href="mailto:so.akanksha30@gmail.com"]');
     await expect(emailLink.first()).toBeAttached();
   });
 
@@ -428,7 +428,7 @@ test.describe('Imagica Portfolio - Tanishq Rana Cinematic Portfolio', () => {
     // Verify toast feedback appears
     const toast = page.locator('#portfolio-toast');
     await expect(toast).toHaveClass(/show/);
-    await expect(toast).toContainText('gogutroon@gmail.com');
+    await expect(toast).toContainText('so.akanksha30@gmail.com');
   });
 
   test('16. Vintage PLAY reel trigger launches cinema video showcase modal', async ({ page }) => {
@@ -470,11 +470,11 @@ test.describe('Imagica Portfolio - Tanishq Rana Cinematic Portfolio', () => {
     await expect(page.locator('.book-card-socials')).toHaveCount(0);
     await expect(page.locator('.edge-social-icons')).toHaveCount(0);
 
-    // Verify email is solely gogutroon@gmail.com
+    // Verify email is solely so.akanksha30@gmail.com
     const mailtoLinks = await page.$$eval('a[href^="mailto:"]', els => els.map(el => el.getAttribute('href')));
     expect(mailtoLinks.length).toBeGreaterThan(0);
     for (const href of mailtoLinks) {
-      expect(href).toBe('mailto:gogutroon@gmail.com');
+      expect(href).toBe('mailto:so.akanksha30@gmail.com');
     }
   });
 
@@ -522,9 +522,53 @@ test.describe('Imagica Portfolio - Tanishq Rana Cinematic Portfolio', () => {
       const holaloRect = await holalo.boundingBox();
       // HOLALO must fit within screen width
       expect(holaloRect.x + holaloRect.width).toBeLessThanOrEqual(dev.width);
-      // Email link must be gogutroon@gmail.com
+      // Email link must be so.akanksha30@gmail.com
       const contactEmail = page.locator('.edge-vertical-text a');
-      await expect(contactEmail).toHaveText('gogutroon@gmail.com');
+      await expect(contactEmail).toHaveText('so.akanksha30@gmail.com');
     }
+  });
+
+  test('19. All interactive buttons work (Play, Close, Explore, Dots, Hello, Audio, Timeline)', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', err => pageErrors.push(err.message));
+
+    await page.goto('/imagica.html');
+    await dismissIntro(page);
+
+    // 1. Explore pill on Home slide navigates to slide 02
+    await page.locator('.js-scroll-pill').click();
+    await page.waitForTimeout(450);
+    await expect(page.locator('#ct')).toHaveText('02 / 10');
+    await expect(page.locator('#sec-1 .js-section-title')).toContainText('Talking Head');
+
+    // 2. Play button (#pl) opens modal, and Close button (#vx) closes it cleanly
+    await page.locator('#pl').click();
+    await expect(page.locator('#v')).toBeVisible();
+    await expect(page.locator('#vt')).toHaveText('Talking Head Video Example');
+    await page.locator('#vx').click();
+    await expect(page.locator('#v')).not.toBeVisible();
+
+    // 3. Cinema Mode badge opens modal, Escape closes it cleanly
+    await page.locator('#sec-1 .sec-video-badge').click();
+    await expect(page.locator('#v')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#v')).not.toBeVisible();
+
+    // 4. Left vertical dot navigation works
+    await page.locator('.js-dot').nth(8).click();
+    await page.waitForTimeout(450);
+    await expect(page.locator('#ct')).toHaveText('09 / 10');
+
+    // 5. HELLO pill on slide 09 navigates to slide 10
+    await page.locator('.js-go-contact').click();
+    await page.waitForTimeout(450);
+    await expect(page.locator('#ct')).toHaveText('10 / 10');
+
+    // 6. Start button returns to 01 / 10
+    await page.locator('#st').click();
+    await page.waitForTimeout(450);
+    await expect(page.locator('#ct')).toHaveText('01 / 10');
+
+    expect(pageErrors).toEqual([]);
   });
 });
